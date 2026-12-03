@@ -1,5 +1,7 @@
 # Metrecept — open client tools
 
+[![metrecept-opensource MCP server](https://glama.ai/mcp/servers/iwasinnam2/metrecept-opensource/badge)](https://glama.ai/mcp/servers/iwasinnam2/metrecept-opensource)
+
 **Proof, not trust.** Metrecept issues a signed Ed25519 receipt (compact JWS) for every call an autonomous AI agent makes through it — model completions, compliant public-web fetches, and calls to third-party business APIs — and can roll a whole agent run into one signed session receipt. Anyone can verify a receipt against Metrecept's published public keys, with no account and no Metrecept code.
 
 Metrecept is a **recorder, not a governor**: it does not stop a bad call, and a receipt does not grade the work. It proves what was called, when, and what it cost. It is built for **autonomous AI agent companies** that need a record a customer or auditor can check, and for **stablecoin and settlement firms** that need a verifiable record of each agent-initiated call.
