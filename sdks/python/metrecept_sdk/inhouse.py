@@ -3,7 +3,7 @@
 Keep digest extras in lockstep with ``at_utility.cache.inhouse_digest_extras``.
 
 Every ``/inhouse/check`` HIT response is locally, fail-open checked against
-the signed receipt it may carry (``at_utility_sdk.receipt_check`` — see
+the signed receipt it may carry (``metrecept_sdk.receipt_check`` — see
 docs/superpowers/specs/2026-09-02-receipt-verify-distribution-design.md).
 A missing receipt never raises; only a present-and-invalid one logs a
 warning.
@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Callable, Mapping, Sequence
 
-from at_utility_sdk.receipt_check import check_receipt
+from metrecept_sdk.receipt_check import check_receipt
 
 HttpPost = Callable[
     [str, dict[str, Any]],

@@ -7,7 +7,7 @@ against the body it received and binds its hash into the receipt. The
 receipt then carries ``attest_sha256``, ``attest_kid``, ``body_sha256``,
 and neither party could have minted it alone.
 
-    from at_utility_sdk.attest import new_attest_key, attest_headers, check_cosigned
+    from metrecept_sdk.attest import new_attest_key, attest_headers, check_cosigned
 
     key = new_attest_key()                      # keep it; it names you
     body = {"model": "mock", "messages": [{"role": "user", "content": "hi"}]}

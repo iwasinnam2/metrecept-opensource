@@ -3,8 +3,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "at-utility-sdk"
-version = "0.1.1"
+name = "metrecept-sdk"
+version = "0.2.0"
 description = "OpenAI base_url helper and receipt verifier for Metrecept: signed Ed25519 receipts for AI agent calls (api.metrecept.co.uk)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,4 +22,4 @@ openai = ["openai>=1.40.0"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["at_utility_sdk*"]
+include = ["metrecept_sdk*", "at_utility_sdk*"]

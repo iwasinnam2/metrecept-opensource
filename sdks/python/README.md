@@ -1,4 +1,4 @@
-# at-utility-sdk (Python)
+# metrecept-sdk (Python)
 
 Thin helper so the official OpenAI SDK becomes a one-line `base_url` swap for **Metrecept**, which returns a signed Ed25519 receipt for every call.
 
@@ -23,7 +23,7 @@ twine upload dist/*
 ## Usage
 
 ```python
-from at_utility_sdk import openai_client, LOCAL_BASE_URL, DEFAULT_BASE_URL
+from metrecept_sdk import openai_client, LOCAL_BASE_URL, DEFAULT_BASE_URL
 
 client = openai_client("sk-at-dev", base_url=LOCAL_BASE_URL)
 # After cutover:
@@ -37,7 +37,7 @@ checks the signature in the reader's browser — no account. Append it to
 whatever the agent already produced (PR body, ticket, email):
 
 ```python
-from at_utility_sdk import receipt_trailer
+from metrecept_sdk import receipt_trailer
 
 body = body + "\n\n" + receipt_trailer(response.headers)
 # -> "Receipt: https://metrecept.co.uk/verify#eyJ..."
@@ -52,7 +52,7 @@ before the provider has finished), so it rides as the last `data:` chunk
 before `[DONE]`, with empty `choices`. Read it out of the stream you kept:
 
 ```python
-from at_utility_sdk import receipt_from_sse_lines, verify_url
+from metrecept_sdk import receipt_from_sse_lines, verify_url
 
 jws = receipt_from_sse_lines(captured.splitlines())   # "" when the stream did not finish
 link = verify_url(jws) if jws else ""

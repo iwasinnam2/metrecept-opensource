@@ -1,4 +1,4 @@
-# @at-utility/sdk (TypeScript)
+# @metrecept/sdk (TypeScript)
 
 Thin helper so the official OpenAI SDK becomes a one-line `baseURL` swap for **Metrecept**.
 
@@ -23,7 +23,7 @@ npm publish --access public
 
 ```ts
 import OpenAI from "openai";
-import { openaiArgs, LOCAL_BASE_URL, DEFAULT_BASE_URL } from "@at-utility/sdk";
+import { openaiArgs, LOCAL_BASE_URL, DEFAULT_BASE_URL } from "@metrecept/sdk";
 
 const client = new OpenAI(openaiArgs("sk-at-dev", LOCAL_BASE_URL));
 // After cutover: openaiArgs("sk-at-...", DEFAULT_BASE_URL)
@@ -35,7 +35,7 @@ Framework recipes: `examples/templates/`.
 
 ```ts
 import OpenAI from "openai";
-import { openaiArgs, receiptTrailer } from "@at-utility/sdk";
+import { openaiArgs, receiptTrailer } from "@metrecept/sdk";
 
 const client = new OpenAI(openaiArgs("sk-at-..."));
 const { data, response } = await client.chat.completions
@@ -54,7 +54,7 @@ before the provider has finished), so it rides as the last `data:` chunk
 before `[DONE]`, with empty `choices`. Read it out of the stream you kept:
 
 ```ts
-import { receiptFromSse, verifyUrl } from "@at-utility/sdk";
+import { receiptFromSse, verifyUrl } from "@metrecept/sdk";
 
 const jws = receiptFromSse(captured); // "" when the stream did not finish
 const link = jws ? verifyUrl(jws) : "";

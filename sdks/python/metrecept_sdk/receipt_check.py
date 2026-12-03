@@ -36,7 +36,7 @@ from typing import Any, Mapping, Optional
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-log = logging.getLogger("at_utility_sdk.receipt_check")
+log = logging.getLogger("metrecept_sdk.receipt_check")
 
 RECEIPT_HEADER_NAMES = ("x-metrecept-receipt",)
 DIRECTORY_PATH = "/.well-known/http-message-signatures-directory"
@@ -123,7 +123,7 @@ def check_receipt(headers: Mapping[str, Any], *, base_url: str) -> str:
 
     Manual usage with ``openai_client``::
 
-        from at_utility_sdk import openai_client, check_receipt
+        from metrecept_sdk import openai_client, check_receipt
 
         client = openai_client("sk-at-...")
         resp = client.chat.completions.with_raw_response.create(...)

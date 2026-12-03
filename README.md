@@ -18,8 +18,8 @@ This is the **public, MIT-licensed thin client** for Metrecept — an MCP server
 |------|------------|
 | [`docs/`](docs/) | Architecture exhibition — how the gateway is built, what a signed receipt is, how compliant web fetch works, why this shape instead of a routing proxy |
 | [`demo/`](demo/) | Runnable scripts that prove the claims against the **live** hosted API — no Metrecept code required to verify a receipt |
-| [`sdks/python/`](sdks/python/) | Python OpenAI `base_url` helper (`at-utility-sdk` on PyPI) |
-| [`sdks/typescript/`](sdks/typescript/) | TypeScript/JS helper (`@at-utility/sdk` on npm) |
+| [`sdks/python/`](sdks/python/) | Python OpenAI `base_url` helper (`metrecept-sdk` on PyPI) |
+| [`sdks/typescript/`](sdks/typescript/) | TypeScript/JS helper (`@metrecept/sdk` on npm) |
 | [`packages/metrecept-mcp/`](packages/metrecept-mcp/) | MCP server for Cursor/Claude agents (`pip install metrecept-mcp`; command `metrecept-mcp`) |
 | [`templates/`](templates/) | Ready-to-clone agent integration templates |
 | [`actions/receipt-link/`](actions/receipt-link/) | GitHub Action: comment the run's signed session receipt on a pull request as a link (`https://metrecept.co.uk/verify#<jws>`) — whoever opens it checks the Ed25519 signature in their browser against the public key directory, no account |
@@ -80,7 +80,7 @@ Prose is cheap; every claim below ships with the command that checks it against 
 Every real call needs an API key. Get one ($0 seat, no card) at [metrecept.co.uk/billing/intermediate](https://metrecept.co.uk/billing/intermediate), then:
 
 ```python
-from at_utility_sdk import openai_client
+from metrecept_sdk import openai_client
 
 client = openai_client("sk-at-...", base_url="https://api.metrecept.co.uk/v1")
 completion = client.chat.completions.create(

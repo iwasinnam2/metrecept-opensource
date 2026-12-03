@@ -1,8 +1,8 @@
 /**
- * Drop-in OpenAI baseURL helper for Metrecept (npm package @at-utility/sdk).
+ * Drop-in OpenAI baseURL helper for Metrecept (npm package @metrecept/sdk).
  *
  *   import OpenAI from "openai";
- *   import { openaiArgs } from "@at-utility/sdk";
+ *   import { openaiArgs } from "@metrecept/sdk";
  *   const client = new OpenAI(openaiArgs("sk-at-dev", LOCAL_BASE_URL, { upstreamApiKey: "sk-..." }));
  */
 export type ClientOptions = {
@@ -82,7 +82,7 @@ export function compliancePolicyUrl(baseURL: string = DEFAULT_BASE_URL): string 
 }
 
 /* ---------------------------------------------------------------------------
- * The receipt as a link. Twin of at_utility_sdk.receipt_link (Python) and
+ * The receipt as a link. Twin of metrecept_sdk.receipt_link (Python) and
  * at_utility.receipts.verify_url (gateway). Keep PUBLIC_VERIFY_BASE in lockstep.
  * The JWS rides the URL fragment, never the query string, so it is not
  * written to anyone's access log.
