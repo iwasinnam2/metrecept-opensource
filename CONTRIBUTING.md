@@ -1,63 +1,20 @@
 # Contributing
 
-This repository is a **periodically-synced mirror** of the public MIT slice
-of Metrecept's private monorepo. The private repo is the source of truth
-for code and docs. Changes land here when an operator runs the mirror
-script, not on every private commit.
+This repository is a small pointer for Metrecept's open surface. The code you can install
+and run is published as packages (`metrecept-sdk` on PyPI), so it is not developed here.
 
-## What belongs here
+## Welcome
 
-- Client SDKs (`sdks/`)
-- MCP server (`packages/metrecept-mcp`)
-- n8n community node (`packages/n8n-nodes-metrecept`)
-- Integration templates (`templates/`)
-- Architecture exhibition + live demos (`docs/`, `demo/`)
-- Cursor / agent-plugin manifests and skills
+- Corrections where a claim in `README.md`, `NOTICE` or `SECURITY.md` cannot be checked by
+  running the published package or opening the verifier page
+- Fixes to the manifests in this repository (`mcp.json`, `plugin.json`)
 
-The hosted gateway, cache engine, routing, and billing core stay closed.
-Please do not open issues asking for a self-hosting guide — there isn't
-one, by design.
+## Not useful here
 
-## Issues and pull requests
-
-Issues and PRs on this public repo are welcome:
-
-- **Bug in a mirrored client** (SDK helper, MCP tool, n8n node, demo
-  script) — open an issue with the command you ran and the output.
-- **Docs that overclaim** — the honesty map is
-  `GET https://api.metrecept.co.uk/v1/public/honesty`. If this README or
-  `docs/` says something that endpoint (or a demo) cannot prove, say so.
-- **PRs** — we will review and, if we take them, port them into the
-  private monorepo and re-sync. Do not expect this clone to be the
-  long-term git history of a change.
-
-Please do not send secrets (API keys, upstream BYOK keys) in issues.
-
-## Local checks
-
-Demos against the live API (needs a free `sk-at-…` key from
-https://metrecept.co.uk/billing/intermediate):
-
-```bash
-export METRECEPT_API_KEY=sk-at-...
-./demo/hit_miss_demo.sh
-python demo/verify_receipt.py "<receipt-jws>"
-```
-
-MCP package (from this checkout):
-
-```bash
-cd packages/metrecept-mcp
-pip install -e .
-```
-
-n8n node:
-
-```bash
-cd packages/n8n-nodes-metrecept
-npm test
-```
+- Pull requests for hosted-gateway clients. The hosted service is not live, so there is
+  nothing such a client could be verified against
+- API keys, upstream model keys, or any secret — nothing in this repository needs one
 
 ## Security
 
-See [SECURITY.md](SECURITY.md).
+Report vulnerabilities privately. See [SECURITY.md](SECURITY.md).

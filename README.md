@@ -1,105 +1,97 @@
 # Metrecept — open client tools
 
-[![metrecept-opensource MCP server](https://glama.ai/mcp/servers/iwasinnam2/metrecept-opensource/badge)](https://glama.ai/mcp/servers/iwasinnam2/metrecept-opensource)
+**Proof, not trust.**
 
-**Proof, not trust.** Metrecept is a fail-closed execution gate: an externally signed mandate bounds what the agent may execute, and every allow or deny is signed into a chained receipt an independent reader can check offline — model completions, compliant public-web fetches, and calls to third-party business APIs — and can roll a whole agent run into one signed session receipt. Anyone can verify a receipt against Metrecept's published public keys, with no account and no Metrecept code.
+This repository is the public pointer for Metrecept's open surface. Everything you can
+install, run and verify today ships from the published package and the website. Nothing
+here needs a Metrecept account, an API key or a hosted service.
 
-Metrecept is a **governor at the gate**: out-of-mandate actions are denied before dispatch, and the denial is receipted. A receipt does not grade the work or prove upstream inputs were truthful — it proves mandate, execution, sequence, and bounds actually present. It is built for **autonomous AI agent companies** that need a record a customer or auditor can check, and for **stablecoin and settlement firms** that need a verifiable record of each agent-initiated call.
+## What you can run today
 
-**Site:** https://metrecept.co.uk · **API:** https://api.metrecept.co.uk/v1 · **Docs:** https://metrecept.co.uk/docs
-
----
-
-## What's in this repo
-
-This is the **public, MIT-licensed thin client** for Metrecept — an MCP server (23 `metrecept_*` tools in three toolsets: core, cache, receipts), Python and TypeScript SDK helpers, an n8n node, receipt verifiers and demos, plus a redacted tour of the architecture behind the hosted gateway. The hosted gateway is proprietary, and every real call needs a Metrecept API key. Nothing here requires trusting prose: every claim below links to a command you can run yourself.
-
-| Path | What it is |
-|------|------------|
-| [`docs/`](docs/) | Architecture exhibition — how the gateway is built, what a signed receipt is, how compliant web fetch works, why this shape instead of a routing proxy |
-| [`demo/`](demo/) | Runnable scripts that prove the claims against the **live** hosted API — no Metrecept code required to verify a receipt |
-| [`sdks/python/`](sdks/python/) | Python OpenAI `base_url` helper (`metrecept-sdk` on PyPI) |
-| [`sdks/typescript/`](sdks/typescript/) | TypeScript/JS helper (`@metrecept/sdk` on npm) |
-| [`packages/metrecept-mcp/`](packages/metrecept-mcp/) | MCP server for Cursor/Claude agents — now shipped inside `metrecept-sdk` (`pip install "metrecept-sdk[mcp]"`; command `metrecept-mcp`, stdio, offline tools) |
-| [`templates/`](templates/) | Ready-to-clone agent integration templates |
-| [`actions/receipt-link/`](actions/receipt-link/) | GitHub Action: comment the run's signed session receipt on a pull request as a link (`https://metrecept.co.uk/verify#<jws>`) — whoever opens it checks the Ed25519 signature in their browser against the public key directory, no account |
-
-## What's *not* in this repo
-
-The gateway (`gateway-rs` Rust edge + Python control plane), the cache engine internals, the adaptive model routing, and the billing/compliance core are **proprietary** and stay closed — no self-hosting option, and that's a deliberate, permanent split, not a staged reveal. What's below is a genuine architectural tour of *how* the gateway is shaped and *what* it commits to publicly, not a copy of the implementation. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for the exact split.
-
-## Architecture at a glance
-
-```mermaid
-flowchart TB
-  clients["Clients<br/>Shell · MCP · SDK"]
-  subgraph ephemeral ["Ephemeral Side"]
-    edge["Edge (Rust)<br/>HIT path"]
-    trees["Cache trees"]
-  end
-  subgraph pipeline ["Pipeline System"]
-    auth["Tenant / keys / org"]
-    meters["Meters -> ledger"]
-    ingest["Compliance ingest"]
-    route["Provider route"]
-    trust["Signed receipts<br/>(JWKS)"]
-  end
-  labs["Upstream labs<br/>(BYOK)"]
-  web["Public web"]
-  clients --> edge
-  edge -->|HIT| trust
-  edge -->|MISS| route
-  route --> labs
-  clients --> ingest
-  ingest --> web
-  auth --> edge
-  meters --> auth
-  route --> meters
-  ingest --> meters
+```bash
+pip install metrecept-sdk            # Python 3.11+
+metrecept demo                       # writes ./demo_bundle/bundle.json + ./demo_bundle/cfo_pub.jwk
+metrecept verify ./demo_bundle --policy-pub ./demo_bundle/cfo_pub.jwk
 ```
 
-One OpenAI-compatible ingress. Every call is metered and signed: the response carries a receipt you can verify independently. Exact repeats can be served from the tenant's cache. Full walkthrough: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+The same package ships an offline MCP server (stdio):
 
-## Verify it yourself
+```bash
+pip install "metrecept-sdk[mcp]"
+metrecept-mcp
+```
 
-Prose is cheap; every claim below ships with the command that checks it against the **live, hosted gateway** — nothing in this table depends on trusting this README.
+Three offline tools: `metrecept_verify_bundle`, `metrecept_evaluate_gate`,
+`metrecept_demo_bundle`.
 
-| Claim | Check |
-|-------|-------|
-| The gateway is up | `curl -s https://api.metrecept.co.uk/health && curl -s https://api.metrecept.co.uk/ready` |
-| Exact repeats are served from cache and billed as hits | Send the same body twice — second response has `X-AT-Cache: HIT` + `X-AT-Billed-USD` — see [`demo/hit_miss_demo.sh`](demo/hit_miss_demo.sh) |
-| **Every call carries a signed receipt** | Responses carry a signed JWS receipt header (`X-Metrecept-Receipt`, legacy `X-Metrecept-Receipt`) — verify with zero Metrecept code: `python demo/verify_receipt.py "<receipt>"` — see [`docs/RECEIPTS.md`](docs/RECEIPTS.md) |
-| **The bytes you got are the bytes the receipt names** | Crossing receipts may carry `response_sha256`. Recompute it from your own capture with zero Metrecept code: `python demo/response_digest.py body.json` for a JSON body, `python demo/response_digest.py --sse stream.txt` for the raw stream you received (the gateway's assembly rule is in the file). A stream that never finished carries no digest |
-| Signing keys are public | `curl -s https://api.metrecept.co.uk/.well-known/http-message-signatures-directory` |
-| **The run's receipt is a link a stranger can open** | Tag calls with `X-Metrecept-Session: <id>`, then `GET /v1/sessions/<id>` returns a signed `kind: "session"` receipt. Put it after `https://metrecept.co.uk/verify#` and send the link: the Ed25519 check runs in the browser against the directory above, no account. The session receipt is $0. It proves Metrecept signed this record of the run; it does not grade the work, and it did not stop anything |
-| Published limits and refusals | `curl -s https://api.metrecept.co.uk/v1/public/honesty` — what the gateway won't do, with the endpoint that proves each item |
-| Cross-tenant savings counter | `curl -s https://api.metrecept.co.uk/v1/public/stats` (always `estimate_only: true`) |
+Browser verifier: <https://metrecept.co.uk/verify> — paste or drop a `stage3-v1` bundle.
+No account, nothing uploaded, 0 B sent. A synthetic example loads at
+<https://metrecept.co.uk/verify?sample=stage3-deny>, and the guided version is at
+<https://metrecept.co.uk/demo>.
 
-## Quickstart
-
-Every real call needs an API key. Get one ($0 seat, no card) at [metrecept.co.uk/billing/intermediate](https://metrecept.co.uk/billing/intermediate), then:
+## The gate and the verifier
 
 ```python
-from metrecept_sdk import openai_client
+from metrecept import Gate, verify_offline
 
-client = openai_client("sk-at-...", base_url="https://api.metrecept.co.uk/v1")
-completion = client.chat.completions.create(
-    model="mock",  # or gpt-*/claude-*/etc. with your own upstream key (BYOK)
-    messages=[{"role": "user", "content": "Hello"}],
+gate = Gate(mandate_jws=..., policy_pub=...)            # policy key stays off the runtime host
+result = gate.evaluate(
+    {"action": "vendor_payout", "payee": "acme_supply", "amount_gbp": 14500},
+    runtime_seed=..., runtime_kid=...,
 )
+result["verdict"]                 # "allow" | "deny" — a denial is receipted and stays in sequence
+
+verify_offline(bundle)["verdict"] # "VERIFIED" | "PARTIAL" | "FAILED"
 ```
 
-Or jump straight to the proof: [`demo/`](demo/) makes a call, captures its receipt and verifies it in under a minute.
+What the verifier checks in 0.3.0:
 
-## Read next
+- Ed25519 (RFC 8032) signatures with RFC 7638 thumbprints; policy, runtime and witness
+  kids must be three distinct keys.
+- Chained receipts: `event_digest = SHA256(prev_digest + "|" + canonical(payload))`, indexes
+  must increase by exactly 1.
+- RFC 6962 Merkle proofs: leaf `SHA256(0x00 || SHA256(raw_sig))`, node `SHA256(0x01 || L || R)`.
+- Pre-committed key rotation: a successor key must match the `next_kid_sha256` committed in
+  the prior chain.
+- A witness stub bounds the tail. Without one the verdict is `PARTIAL`, not `VERIFIED`.
 
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — how the hosted gateway is shaped, with request sequence diagrams
-- [`docs/CACHE_TREES.md`](docs/CACHE_TREES.md) — named cache namespaces for exact repeats, and what's shipped vs. not
-- [`docs/RECEIPTS.md`](docs/RECEIPTS.md) — the signed receipt, field by field, and how to verify it
-- [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) — the purpose-bound, robots-aware, PII-redacting web fetch gate
-- [`docs/POSITIONING.md`](docs/POSITIONING.md) — what Metrecept is, who it is for, and what it is not
-- [`docs/GLOSSARY.md`](docs/GLOSSARY.md) — receipt, session, JWKS, HIT/MISS, BYOK in one page
+Fail-closed codes include `ERR_UNTRUSTED_POLICY_KID`, `ERR_KEY_COLLAPSE`, `ERR_SEQ_GAP`,
+`ERR_PREV_DIGEST_MISMATCH`, `ERR_EVENT_DIGEST_MISMATCH`, `ERR_STUB_HEAD_MISMATCH`,
+`ERR_ROTATION_COMMITMENT_MISMATCH`, `ERR_KEY_REVOKED`, `ERR_MERKLE_PROOF_INVALID`.
 
-## License
+## What a verdict does not mean
 
-MIT (see [`LICENSE`](LICENSE)). This repo is a periodically-synced mirror of the public-facing directories in Metrecept's private monorepo, not the primary development location — see the per-directory `LICENSE` files.
+A valid signature proves this key signed this receipt — not that the underlying
+instruction was truthful or legitimate. It does not prove events outside the supplied
+bundle, before installation, or after the last witnessed head. Single-use, auto-expiring
+fallback mandates are not validated in 0.3.0.
+
+## What is not here, and not live
+
+The hosted gateway (edge proxy) and the hosted witness and account services are closed by
+design and are **not live**. This repository therefore carries no hosted client, no hosted
+MCP server, no keys, and no command that depends on a hosted endpoint.
+
+Earlier revisions of this repository contained a hosted-gateway client for a service that is
+not running, including package metadata that declared the same PyPI name as the current
+offline SDK. Those files have been removed and remain only in git history.
+
+## What this repository contains now
+
+- `README.md`, `NOTICE`, `SECURITY.md`, `CONTRIBUTING.md`, `LICENSE`
+- `mcp.json`, `plugin.json` — manifests that point an MCP client or agent plugin at the
+  offline `metrecept-mcp` command (stdio, no account)
+- `glama.json` — maintainers
+- `logo.svg`
+
+## Links
+
+<https://metrecept.co.uk> · [/verify](https://metrecept.co.uk/verify) ·
+[/demo](https://metrecept.co.uk/demo) · [/quickstart](https://metrecept.co.uk/quickstart) ·
+[/architecture](https://metrecept.co.uk/architecture) · [/pricing](https://metrecept.co.uk/pricing)
+
+Metrecept Limited (UK company no. 17422998). UK patent pending GB2620045.1.
+
+## Security
+
+Report vulnerabilities privately to founders@metrecept.co.uk — see [SECURITY.md](SECURITY.md).

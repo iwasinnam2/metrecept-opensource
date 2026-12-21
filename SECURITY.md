@@ -1,25 +1,23 @@
 # Security
 
-The code in this repository is MIT-licensed client tooling. The hosted
-gateway at `api.metrecept.co.uk` is a commercial service.
+Report a vulnerability privately to **founders@metrecept.co.uk** with the subject
+`Security`. Please do not open a public issue for anything that could affect other users.
 
-## Report a vulnerability
+Include:
 
-Email **partners@metrecept.co.uk** with subject `Security`.
+- Which surface: the published `metrecept-sdk` package, the offline MCP server, or the
+  verifier pages on metrecept.co.uk
+- Reproduction steps, and the exact command or page
+- Whether any data or key was exposed
 
-Please include:
+## In scope
 
-- Which surface (hosted API, MCP, SDK helper, n8n node, demo verifier)
-- Reproduction steps that do **not** require us to guess a tenant key
-- Whether any customer data or keys were exposed
+- `metrecept-sdk` on PyPI, including the `[mcp]` stdio extra
+- The verifier pages on metrecept.co.uk — they run locally and upload nothing
 
-Do not file a public GitHub issue for a vulnerability that could affect
-other tenants.
+## Not in scope here
 
-## What this repo can and cannot prove
+- The hosted gateway, witness and account services: proprietary and not live
+- Third-party model providers and MCP clients
 
-- Cache-hit receipts are Ed25519 JWS values. Anyone can verify them
-  against `https://api.metrecept.co.uk/.well-known/http-message-signatures-directory`
-  using `demo/verify_receipt.py` (depends only on `cryptography`).
-- The signing private key never ships in this repo. A PR that adds a
-  private key, tenant key, or upstream BYOK key will be rejected.
+No private signing key ships in this repository, and nothing here should ever contain one.

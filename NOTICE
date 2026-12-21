@@ -1,19 +1,18 @@
 Metrecept — open client tools
 Copyright (c) 2026 Metrecept
 
-Everything in this repository (client SDKs, MCP server, integration
-templates, and the architecture/demo content under docs/ and demo/) is
-MIT-licensed. See LICENSE.
+The files in this repository (README, manifests and documentation) are MIT-licensed.
+See LICENSE.
 
-This repo is a periodically-synced mirror of the public-facing directories
-in Metrecept's private monorepo. The GitHub repository is
-iwasinnam2/metrecept-opensource. The gateway, cache/replay engine, adaptive
-model routing, and billing/compliance core live in that private monorepo
-and are proprietary — not included here, no self-hosting option.
+The installable code is published, not hosted here:
 
-The hosted Metrecept service (api.metrecept.co.uk and related managed
-infrastructure) is a commercial offering: usage is metered and subject to
-the Terms of Service and Privacy Policy at
-https://metrecept.co.uk/docs/terms and https://metrecept.co.uk/docs/privacy.
-Using the code in this repo does not grant free access to the hosted
-gateway; every real call needs a Metrecept API key.
+  * metrecept-sdk on PyPI — Python CLI, offline Gate and verifier, optional [mcp] stdio
+    extra (MIT)
+  * the browser verifier at https://metrecept.co.uk/verify
+
+The hosted gateway (edge proxy) and the hosted witness and account services are
+proprietary, closed, and are not live. No hosted client code, keys or endpoints are
+included here, and nothing in this repository requires one.
+
+Earlier revisions of this repository contained a hosted-gateway client for a service that
+is not running. Those files were removed and remain in git history only.
