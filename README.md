@@ -2,9 +2,9 @@
 
 [![metrecept-opensource MCP server](https://glama.ai/mcp/servers/iwasinnam2/metrecept-opensource/badge)](https://glama.ai/mcp/servers/iwasinnam2/metrecept-opensource)
 
-**Proof, not trust.** Metrecept issues a signed Ed25519 receipt (compact JWS) for every call an autonomous AI agent makes through it — model completions, compliant public-web fetches, and calls to third-party business APIs — and can roll a whole agent run into one signed session receipt. Anyone can verify a receipt against Metrecept's published public keys, with no account and no Metrecept code.
+**Proof, not trust.** Metrecept is a fail-closed execution gate: an externally signed mandate bounds what the agent may execute, and every allow or deny is signed into a chained receipt an independent reader can check offline — model completions, compliant public-web fetches, and calls to third-party business APIs — and can roll a whole agent run into one signed session receipt. Anyone can verify a receipt against Metrecept's published public keys, with no account and no Metrecept code.
 
-Metrecept is a **recorder, not a governor**: it does not stop a bad call, and a receipt does not grade the work. It proves what was called, when, and what it cost. It is built for **autonomous AI agent companies** that need a record a customer or auditor can check, and for **stablecoin and settlement firms** that need a verifiable record of each agent-initiated call.
+Metrecept is a **governor at the gate**: out-of-mandate actions are denied before dispatch, and the denial is receipted. A receipt does not grade the work or prove upstream inputs were truthful — it proves mandate, execution, sequence, and bounds actually present. It is built for **autonomous AI agent companies** that need a record a customer or auditor can check, and for **stablecoin and settlement firms** that need a verifiable record of each agent-initiated call.
 
 **Site:** https://metrecept.co.uk · **API:** https://api.metrecept.co.uk/v1 · **Docs:** https://metrecept.co.uk/docs
 
@@ -20,7 +20,7 @@ This is the **public, MIT-licensed thin client** for Metrecept — an MCP server
 | [`demo/`](demo/) | Runnable scripts that prove the claims against the **live** hosted API — no Metrecept code required to verify a receipt |
 | [`sdks/python/`](sdks/python/) | Python OpenAI `base_url` helper (`metrecept-sdk` on PyPI) |
 | [`sdks/typescript/`](sdks/typescript/) | TypeScript/JS helper (`@metrecept/sdk` on npm) |
-| [`packages/metrecept-mcp/`](packages/metrecept-mcp/) | MCP server for Cursor/Claude agents (`pip install metrecept-mcp`; command `metrecept-mcp`) |
+| [`packages/metrecept-mcp/`](packages/metrecept-mcp/) | MCP server for Cursor/Claude agents — now shipped inside `metrecept-sdk` (`pip install "metrecept-sdk[mcp]"`; command `metrecept-mcp`, stdio, offline tools) |
 | [`templates/`](templates/) | Ready-to-clone agent integration templates |
 | [`actions/receipt-link/`](actions/receipt-link/) | GitHub Action: comment the run's signed session receipt on a pull request as a link (`https://metrecept.co.uk/verify#<jws>`) — whoever opens it checks the Ed25519 signature in their browser against the public key directory, no account |
 
