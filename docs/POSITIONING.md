@@ -1,42 +1,67 @@
 # Positioning
 
-**Metrecept: proof, not trust.** Metrecept issues a signed Ed25519 receipt (compact JWS) for each call an autonomous AI agent makes through it, so the record of what the agent did can be checked independently instead of taken on trust.
+**Proof, not trust.** Metrecept is a fail-closed execution gate with signed,
+independently checkable receipts. The mandate is fixed before dispatch by a
+policy key that stays off the agent host. The runtime signs each crossing —
+allow or deny — into a contiguous sequence. A stranger can re-perform every
+check offline, with no account and no network.
 
-Source of this wording: the live site, https://metrecept.co.uk ("Proof, not trust"; "Verifiable session receipts for AI agent activity. Signed Ed25519 claims, published public keys, and independent verification. Recorder, not governor.").
+Source of this wording: the live site, https://metrecept.co.uk
+("Anything we sign, anyone can check"; "Policies describe what should
+happen. Receipts show what demonstrably happened — within the boundary they
+can prove, and no further.").
 
 ## What Metrecept does
 
-- **A receipt per call.** Each model completion, compliant public-web fetch, and third-party API call made through the gateway gets a signed receipt naming what was called, when, and what it cost. Where the response was captured, the receipt can also carry `response_sha256`, so the bytes you received can be matched to the receipt.
-- **A receipt per run.** Calls tagged with the same session id roll up into one signed session receipt with a `verify_url` you can paste into the PR, ticket, or email the agent produced.
-- **Independent verification.** Signing keys are published at `/.well-known/http-message-signatures-directory`. Anyone can verify a receipt in the browser at `https://metrecept.co.uk/verify` or with [`demo/verify_receipt.py`](../demo/verify_receipt.py), with no account and no Metrecept code.
+- **Governor at the gate.** An externally signed mandate (cap, allowlist,
+  sequence) bounds what the agent may execute. Out-of-mandate actions are
+  denied before dispatch — and the denial is receipted, not dropped.
+- **A receipt per crossing.** Each allowed or denied action is signed under
+  the runtime key and chained to the previous entry (`prev_digest`), so a
+  missing entry shows as a sequence gap.
+- **Independent verification.** Anyone can verify a Stage 3 bundle in the
+  browser at https://metrecept.co.uk/verify or with the offline SDK
+  (`metrecept verify`), with no account and no Metrecept service required.
 
 ## Who it is for
 
-- **Autonomous AI agent companies** that need to show customers or auditors what an unattended agent actually called.
-- **Stablecoin and settlement firms** that need a verifiable, per-call record of agent-initiated activity.
+- **Autonomous AI agent companies** that need to show customers, auditors,
+  insurers, or lenders what an unattended agent was authorised to do — and
+  what it actually did.
+- **Settlement and payment operators** running agent-initiated payouts under
+  a mandate boundary.
 
 ## What it is not
 
-- **A recorder, not a governor.** Metrecept does not block a bad call, and a receipt does not grade the work. It proves the call happened as recorded.
-- **Not a model reseller.** You keep your own upstream keys (BYOK); Metrecept bills for the receipted calls.
-- **Not self-hostable.** The hosted gateway at `https://api.metrecept.co.uk` is proprietary, and every real call needs a Metrecept API key. This repo is the MIT thin client: MCP server, SDK helpers, n8n node, verifiers and demos.
+- **Not a grader.** A receipt proves the supplied bundle's signatures,
+  sequence, digests, Merkle proofs, and witness bound. It does not prove
+  upstream inputs were truthful, wise, or lawful.
+- **Not a reconstruction service.** Witnessing starts at installation.
+  Missing history stays missing; the chain makes the gap visible.
+- **Not yet a hosted service.** The hosted API and account portal are not
+  live. The offline SDK and MCP server below work today with zero network.
 
-## Side benefits of the same gateway
+## The offline tools (metrecept-sdk 0.3.0)
 
-These are real but secondary:
+```bash
+pip install metrecept-sdk
+metrecept demo
+metrecept verify ./demo_bundle --policy-pub ./demo_bundle/cfo_pub.jwk
 
-- **Exact-repeat cache.** A byte-identical request can be served from the tenant's cache instead of calling the upstream model again. Exact match only; no semantic or fuzzy matching. Savings figures are always marked `estimate_only`.
-- **Compliant web fetch.** Purpose-bound, robots-aware, PII-redacting public-web retrieval. See [COMPLIANCE.md](COMPLIANCE.md).
+pip install "metrecept-sdk[mcp]"
+metrecept-mcp   # stdio; 3 tools
+```
 
-## Non-goals
+- `metrecept_verify_bundle` — verify a stage3-v1 bundle or single JWS locally
+- `metrecept_evaluate_gate` — evaluate an action against a pinned mandate
+- `metrecept_demo_bundle` — build a deterministic demo bundle (with tamper modes)
 
-- Semantic or fuzzy caching
-- Reselling upstream lab tokens
-- Guaranteed savings SLAs
-- Pricing that trades privacy for price: the no-training boundary is fixed
+Parity: canonical JSON matches `chain.py` (`ensure_ascii=False`); Merkle
+leaves/nodes use RFC 6962 `0x00`/`0x01` domain separation.
 
 ## See also
 
 - [RECEIPTS.md](RECEIPTS.md): the receipt, field by field
 - [ARCHITECTURE.md](ARCHITECTURE.md): how the hosted gateway is shaped
-- [COMPLIANCE.md](COMPLIANCE.md): the web-fetch gate
+- https://metrecept.co.uk/architecture — trust boundary and threat model
+- https://metrecept.co.uk/patterns — verification-over-trust cases
