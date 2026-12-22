@@ -68,9 +68,15 @@ fallback mandates are not validated in 0.3.0.
 
 ## What is not here, and not live
 
-The hosted gateway (edge proxy) and the hosted witness and account services are closed by
-design and are **not live**. This repository therefore carries no hosted client, no hosted
-MCP server, no keys, and no command that depends on a hosted endpoint.
+The public Merkle clock (`/v1/public/clock`), the honesty map
+(`/v1/public/honesty`), and EdDSA receipt key discovery
+(`/.well-known/jwks.json`, `/.well-known/http-message-signatures-directory`)
+are live at `https://api.metrecept.co.uk`. The hosted gateway (edge proxy),
+the hosted witness and account services, and the account portal remain
+closed and unreleased. This repository therefore carries no hosted client,
+no hosted MCP server, no keys, and no command that depends on a hosted
+endpoint; the live endpoints above are read-only publications you can
+check with `curl`.
 
 Earlier revisions of this repository contained a hosted-gateway client for a service that is
 not running, including package metadata that declared the same PyPI name as the current
